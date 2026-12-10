@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book price tracker</title>
+<meta name="claude:search" content="A live dashboard for an automated web scraper that collects prices, ratings and stock for 1,000 books every day. It shows the latest run, price changes, prices by category and rating, run history and a searchable product table. Styled like a shop price board with bold numerals and a red accent for price drops.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an operations dashboard for a scraping job, read by clients hiring for automation
+   IDEA a shop's price board: big tabular prices, shelf-label tags, red for drops
+   PICTURE price distribution of the whole catalogue, with the latest run's change alerts beside it
+   COLOUR white ground, ink #111, signal red #e4002b for drops and the accent, green #0a7d45 for rises in stock, one grey
+   TYPE Archivo expanded 800 display + Inter
+   LAYOUT status strip with figures, then chart left / alerts right, then categories, history, product table */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#111111,#ededed);--mute:light-dark(#5c5c5c,#a3a3a3);--rule:light-dark(#e3e3e3,#2a2a2a);--panel:light-dark(#f5f5f5,#181818);--red:light-dark(#e4002b,#ff4d6a);--green:light-dark(#0a7d45,#3ccf87);--bar:light-dark(#111111,#d9d9d9)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:Archivo,"Arial Black",sans-serif;font-stretch:112%;font-weight:800;letter-spacing:-.02em}
+h1{font-size:clamp(34px,4.5vw,52px);line-height:1.05;margin:0 0 10px}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.05;margin:0 0 12px}
+h3{font-size:16px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:inherit}
+.band{padding:clamp(24px,3.5vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{border-top:10px solid var(--ink)}
+.status{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mute);margin-bottom:18px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin-right:6px}
+.figs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--rule)}
+.fg{padding:12px 14px 12px 0;border-bottom:1px solid var(--rule)}
+.fg .num{font-size:clamp(28px,3vw,40px);line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fg span{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+.g2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.g2>div{display:flex;flex-direction:column}
+.sec{border-top:1px solid var(--rule)}
+.fig{position:relative;min-height:300px;flex:1}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:13px Inter,sans-serif}
+.cap{font-size:13px;color:var(--mute);margin:6px 0 0}
+.alerts{border:2px solid var(--ink);padding:16px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:2px;color:#fff;white-space:nowrap}
+.t-drop{background:var(--red)}.t-rise{background:#8a5a00}.t-new,.t-back_in_stock{background:var(--green)}.t-removed,.t-out_of_stock{background:#555}
+.al{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.al b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{background:var(--panel);padding:14px;font-size:14px}
+.ex{margin-top:14px;font-size:13px;color:var(--mute)}
+.row{display:grid;grid-template-columns:11em minmax(0,1fr) 3.4em 4.4em;gap:10px;align-items:center;padding:4px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.track{height:14px;background:var(--panel)}
+.bar{height:100%;background:var(--bar)}
+.v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(20px,3vw,40px)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px}
+input,select,button{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--mute);padding:9px 12px;min-height:44px}
+input{flex:1 1 16em}
+button{cursor:pointer;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:600;cursor:pointer;white-space:nowrap;user-select:none}
+th[aria-sort]::after{content:" ↕";opacity:.4}
+th[aria-sort=ascending]::after{content:" ↑";opacity:1}
+th[aria-sort=descending]::after{content:" ↓";opacity:1}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stars{color:var(--red);letter-spacing:1px;white-space:nowrap}
+.pager{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:14px;color:var(--mute)}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:8px}
+.st{border-top:3px solid var(--ink);padding-top:8px}
+.st p{font-size:14px;color:var(--mute);margin:0}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.dl a{border:1px solid var(--ink);padding:9px 14px;text-decoration:none;font-weight:600;font-size:14px}
+.dl a:hover{background:var(--ink);color:var(--bg)}
+footer{border-top:10px solid var(--ink);font-size:14px;color:var(--mute)}
+#err{display:none;background:var(--panel);border-left:4px solid var(--red);padding:12px 14px;margin-top:12px}
+@media(max-width:1100px){.figs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.g2{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cols{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:7.5em minmax(0,1fr) 2.6em 4em}.steps{grid-template-columns:minmax(0,1fr)}th,td{padding:6px 4px}table{font-size:13px}.hide-s{display:none}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+<div class="wrap">
+<h1>Book price tracker</h1>
+<div class="status" id="status"><span><span class="dot"></span>Loading the latest run…</span></div>
+<div class="figs" id="figs"></div>
+<p id="err">Could not load the data files. Open this page through its web address rather than from a downloaded copy.</p>
+</div>
+</header>
+
+<section class="band sec">
+<div class="wrap g2">
+<div>
+<h2 id="disthead">How the catalogue is priced</h2>
+<div class="fig"><svg id="dist" role="img" aria-label="Histogram of book prices in £5 bands"></svg></div>
+<p class="cap">Number of books in each £5 price band, latest run.</p>
+</div>
+<div>
+<h2>Alerts from the latest run</h2>
+<div class="alerts" id="alerts"></div>
+<p class="ex">This practice site never changes its prices, so most daily runs report no moves. The change detector is covered by the test suite, which checks drops, rises, stock changes, new and removed items, and an alert threshold.</p>
+</div>
+</div>
+</section>
+
+<section class="band sec">
+<div class="wrap">
+<h2>Categories and ratings</h2>
+<p class="note" style="color:var(--mute);font-size:14px">Bars show how many books each category holds; the figure on the right is its average price.</p>
+<div class="cols" id="cats"></div>
+<h3 style="margin-top:22px">Average price by star rating</h3>
+<div id="rate"></div>
+</div>
+</section>
+
+<section class="band sec">
+<div class="wrap g2">
+<div>
+<h2>Run history</h2>
+<div class="fig" style="min-height:220px"><svg id="hist" role="img" aria-label="Average price per run"></svg></div>
+<p class="cap" id="histcap"></p>
+</div>
+<div>
+<h2>How it works</h2>
+<div class="steps" style="grid-template-columns:minmax(0,1fr)">
+<div class="st"><h3>1. Crawl politely</h3><p>Walks all 50 categories and every page, with a delay between requests, retries with back-off on errors, and a clear user agent.</p></div>
+<div class="st"><h3>2. Parse and clean</h3><p>Title, price, star rating, stock and link for each book, de-duplicated by product id.</p></div>
+<div class="st"><h3>3. Store history</h3><p>Every run is saved to SQLite as a dated snapshot, so prices can be compared over time.</p></div>
+<div class="st"><h3>4. Detect changes</h3><p>Compares with the previous run: price drops and rises, stock changes, new and removed products.</p></div>
+<div class="st"><h3>5. Export and publish</h3><p>CSV, a formatted Excel workbook, optional Google Sheets, and this dashboard. GitHub Actions runs it every day.</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band sec">
+<div class="wrap">
+<h2>All products</h2>
+<div class="controls">
+<input id="q" type="search" placeholder="Search titles" aria-label="Search titles">
+<select id="cat" aria-label="Filter by category"><option value="">All categories</option></select>
+<select id="stock" aria-label="Filter by stock"><option value="">Any stock</option><option value="1">In stock</option><option value="0">Out of stock</option></select>
+</div>
+<div class="scroll">
+<table>
+<thead><tr><th data-k="title" aria-sort="none">Title</th><th data-k="category" class="hide-s" aria-sort="none">Category</th><th data-k="rating" aria-sort="none">Rating</th><th data-k="price" aria-sort="none" style="text-align:right">Price</th></tr></thead>
+<tbody id="tb"></tbody>
+</table>
+</div>
+<div class="pager"><button id="prev">Previous</button><span id="pg"></span><button id="next">Next</button></div>
+<div class="dl">
+<a href="https://github.com/Rudyshhh/price-tracker/raw/main/exports/prices.xlsx">Download Excel</a>
+<a href="https://github.com/Rudyshhh/price-tracker/raw/main/exports/latest_prices.csv">Download CSV</a>
+<a href="https://github.com/Rudyshhh/price-tracker">Source code on GitHub</a>
+</div>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+<p style="margin:0 0 6px">Built by Rudraksh M. with Python, requests, BeautifulSoup, SQLite, openpyxl and GitHub Actions. Data from <a href="https://books.toscrape.com">books.toscrape.com</a>, a site made for scraping practice.</p>
+<p style="margin:0">Need a scraper, price monitor or data pipeline? <a href="https://www.upwork.com/freelancers/~0136938c76d5194701">Hire me on Upwork</a>.</p>
+</div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const gbp=v=>"£"+Number(v).toFixed(2);
+const css=v=>getComputedStyle(document.body).getPropertyValue(v).trim();
+const fmtDate=s=>new Date(s).toLocaleString(undefined,{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+let S=null,P=[],sortK="title",sortD=1,page=0;const PER=25;
+const charts=[];const reg=(s,fn)=>{const d=()=>fn(s);charts.push(d);new ResizeObserver(d).observe(s)};
+const label={drop:"Price drop",rise:"Price rise",new:"New",removed:"Removed",back_in_stock:"Back in stock",out_of_stock:"Out of stock"};
+
+function header(){
+const r=S.run,t=S.summary;
+$("status").innerHTML=`<span><span class="dot"></span>Last run ${esc(fmtDate(r.started_at))}</span><span>Run #${esc(r.run_id)}</span><span>${esc(t.products.toLocaleString())} products scraped in ${esc(r.seconds)}s</span><span>Runs daily on GitHub Actions</span>`;
+const f=[[t.products.toLocaleString(),"products tracked"],[t.categories,"categories"],[gbp(t.avg_price),"average price"],[gbp(t.median_price),"median price"],[`£${Math.floor(t.min_price)}–£${Math.ceil(t.max_price)}`,"price range"],[`${Math.round(t.in_stock/t.products*100)}%`,"in stock"]];
+$("figs").innerHTML=f.map(x=>`<div class="fg"><div class="num">${esc(x[0])}</div><span>${esc(x[1])}</span></div>`).join("");
+}
+function alerts(){
+const c=S.changes,r=S.run;
+if(r.compared_with_run==null){$("alerts").innerHTML=`<div class="empty">This is the first run, so there is nothing to compare yet. From the next daily run, every price drop, rise, stock change, new and removed book will be listed here.</div>`;return}
+if(!c.length){$("alerts").innerHTML=`<div class="empty">No changes since run #${esc(r.compared_with_run)}: all ${esc(S.summary.products.toLocaleString())} books kept the same price and stock status.</div>`;return}
+const counts={};c.forEach(x=>counts[x.type]=(counts[x.type]||0)+1);
+$("alerts").innerHTML=`<p style="font-size:14px;margin:0 0 6px">${Object.entries(counts).map(([k,v])=>`${v} ${esc(label[k].toLowerCase())}`).join(" · ")} since run #${esc(r.compared_with_run)}</p>`+c.slice(0,12).map(x=>`<div class="al"><span class="tag t-${esc(x.type)}">${esc(label[x.type])}</span><span>${esc(x.title)}</span><b>${x.old_price!=null&&x.new_price!=null&&x.old_price!==x.new_price?`${gbp(x.old_price)} → ${gbp(x.new_price)}${x.pct!=null?` (${x.pct>0?"+":""}${x.pct}%)`:""}`:gbp(x.new_price??x.old_price)}</b></div>`).join("");
+}
+function cats(){
+const c=S.summary.by_category,max=Math.max(...c.map(x=>x.count));
+$("cats").innerHTML=c.slice(0,24).map(x=>`<div class="row"><span>${esc(x.category)}</span><div class="track"><div class="bar" style="width:${(x.count/max*100).toFixed(1)}%"></div></div><span class="v">${x.count}</span><span class="v">${gbp(x.avg_price)}</span></div>`).join("");
+const r=S.summary.by_rating;
+$("rate").innerHTML=r.map(x=>`<div class="row"><span><span class="stars">${"★".repeat(x.rating)}</span></span><div class="track"><div class="bar" style="width:${((x.avg_price-30)/10*100).toFixed(1)}%;background:var(--red)"></div></div><span class="v">${x.count}</span><span class="v">${gbp(x.avg_price)}</span></div>`).join("")+`<p class="cap">Bars start at £30 to make the small differences visible: rating barely affects price on this site.</p>`;
+}
+function drawDist(s){
+const W=s.clientWidth,H=s.clientHeight;if(!W||!H||!P.length)return;
+const bins=[];for(let b=10;b<60;b+=5)bins.push([b,P.filter(p=>p.price>=b&&p.price<b+5).length]);
+bins[bins.length-1][1]+=P.filter(p=>p.price>=60).length;
+const L=40,R=8,T=16,B=30,w=W-L-R,h=H-T-B,max=Math.max(...bins.map(b=>b[1])),top=Math.ceil(max/25)*25,bw=w/bins.length;
+const ink=css("--bar"),m=css("--mute"),rule=css("--rule"),red=css("--red");
+let g="";for(let t=0;t<=top;t+=25){const y=T+h-t/top*h;g+=`<line x1="${L}" x2="${L+w}" y1="${y}" y2="${y}" stroke="${rule}"/><text x="${L-8}" y="${y+4}" text-anchor="end" fill="${m}">${t}</text>`}
+const med=S.summary.median_price;
+bins.forEach((b,i)=>{const x=L+i*bw,bh=b[1]/top*h;g+=`<rect x="${x+2}" y="${T+h-bh}" width="${bw-4}" height="${bh}" fill="${med>=b[0]&&med<b[0]+5?red:ink}"><title>£${b[0]}–${b[0]+5}: ${b[1]} books</title></rect>`;if(W>=520||i%2==0)g+=`<text x="${x+bw/2}" y="${T+h+18}" text-anchor="middle" fill="${m}">£${b[0]}</text>`;if(W>=420)g+=`<text x="${x+bw/2}" y="${T+h-bh-5}" text-anchor="middle" fill="${m}">${b[1]}</text>`});
+s.innerHTML=g;
+$("disthead").textContent=`Prices spread evenly from £10 to £60; median ${gbp(med)}`;
+}
+function drawHist(s){
+const W=s.clientWidth,H=s.clientHeight,hist=S.history;if(!W||!H)return;
+const L=48,R=12,T=14,B=30,w=W-L-R,h=H-T-B,vals=hist.map(x=>x.avg_price),lo=Math.floor(Math.min(...vals)-1),hi=Math.ceil(Math.max(...vals)+1);
+const x=i=>hist.length<2?L+w/2:L+i/(hist.length-1)*w,y=v=>T+(1-(v-lo)/(hi-lo))*h,m=css("--mute"),rule=css("--rule"),red=css("--red"),bg=css("--bg");
+let g="";[lo,(lo+hi)/2,hi].forEach(t=>{g+=`<line x1="${L}" x2="${L+w}" y1="${y(t)}" y2="${y(t)}" stroke="${rule}"/><text x="${L-8}" y="${y(t)+4}" text-anchor="end" fill="${m}">£${t.toFixed(0)}</text>`});
+if(hist.length>1)g+=`<polyline fill="none" stroke="${red}" stroke-width="2.5" points="${hist.map((d,i)=>x(i)+","+y(d.avg_price)).join(" ")}"/>`;
+hist.forEach((d,i)=>{g+=`<circle cx="${x(i)}" cy="${y(d.avg_price)}" r="4" fill="${red}" stroke="${bg}" stroke-width="2"><title>Run ${d.id}: ${gbp(d.avg_price)}, ${d.products} products</title></circle>`});
+const a=hist[0],z=hist[hist.length-1];g+=`<text x="${L}" y="${T+h+20}" fill="${m}">${esc(new Date(a.started_at).toLocaleDateString())}</text>`;if(hist.length>1)g+=`<text x="${L+w}" y="${T+h+20}" text-anchor="end" fill="${m}">${esc(new Date(z.started_at).toLocaleDateString())}</text>`;
+s.innerHTML=g;
+$("histcap").textContent=`Average price per run. ${hist.length} run${hist.length>1?"s":""} so far; one point is added each day.`;
+}
+function table(){
+const q=$("q").value.trim().toLowerCase(),c=$("cat").value,st=$("stock").value;
+let r=P.filter(p=>(!q||p.title.toLowerCase().includes(q))&&(!c||p.category===c)&&(st===""||String(+p.in_stock)===st));
+r.sort((a,b)=>(a[sortK]>b[sortK]?1:a[sortK]<b[sortK]?-1:0)*sortD);
+const pages=Math.max(1,Math.ceil(r.length/PER));page=Math.min(page,pages-1);
+$("tb").innerHTML=r.slice(page*PER,page*PER+PER).map(p=>`<tr><td><a href="${esc(p.url)}">${esc(p.title)}</a></td><td class="hide-s">${esc(p.category)}</td><td><span class="stars">${"★".repeat(p.rating)}</span></td><td class="n">${gbp(p.price)}</td></tr>`).join("")||`<tr><td colspan="4">No books match.</td></tr>`;
+$("pg").textContent=`Page ${page+1} of ${pages} · ${r.length.toLocaleString()} books`;
+$("prev").disabled=page==0;$("next").disabled=page>=pages-1;
+document.querySelectorAll("th[data-k]").forEach(th=>th.setAttribute("aria-sort",th.dataset.k===sortK?(sortD>0?"ascending":"descending"):"none"));
+}
+["q","cat","stock"].forEach(id=>$(id).addEventListener("input",()=>{page=0;table()}));
+$("prev").addEventListener("click",()=>{page--;table()});$("next").addEventListener("click",()=>{page++;table()});
+document.querySelectorAll("th[data-k]").forEach(th=>th.addEventListener("click",()=>{const k=th.dataset.k;sortD=sortK===k?-sortD:(k==="price"||k==="rating"?-1:1);sortK=k;table()}));
+Promise.all([fetch("data/summary.json").then(r=>r.json()),fetch("data/products.json").then(r=>r.json())]).then(([s,p])=>{
+S=s;P=p;header();alerts();cats();
+$("cat").innerHTML+=[...new Set(P.map(x=>x.category))].sort().map(c=>`<option>${esc(c)}</option>`).join("");
+table();reg($("dist"),drawDist);reg($("hist"),drawHist);
+}).catch(()=>{$("err").style.display="block"});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>charts.forEach(d=>d()));
+new MutationObserver(()=>charts.forEach(d=>d())).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+}
+</script>
+</body>
+</html>
