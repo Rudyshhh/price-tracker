@@ -1,0 +1,306 @@
+{
+ "run": {
+  "run_id": 1,
+  "started_at": "2026-12-10T20:12:25+00:00",
+  "seconds": 62.2,
+  "compared_with_run": null
+ },
+ "summary": {
+  "products": 1000,
+  "categories": 50,
+  "avg_price": 35.07,
+  "median_price": 36.0,
+  "min_price": 10.0,
+  "max_price": 59.99,
+  "in_stock": 1000,
+  "by_category": [
+   {
+    "category": "Default",
+    "count": 152,
+    "avg_price": 34.39
+   },
+   {
+    "category": "Nonfiction",
+    "count": 110,
+    "avg_price": 34.26
+   },
+   {
+    "category": "Sequential Art",
+    "count": 75,
+    "avg_price": 34.57
+   },
+   {
+    "category": "Add a comment",
+    "count": 67,
+    "avg_price": 35.8
+   },
+   {
+    "category": "Fiction",
+    "count": 65,
+    "avg_price": 36.07
+   },
+   {
+    "category": "Young Adult",
+    "count": 54,
+    "avg_price": 35.45
+   },
+   {
+    "category": "Fantasy",
+    "count": 48,
+    "avg_price": 39.59
+   },
+   {
+    "category": "Romance",
+    "count": 35,
+    "avg_price": 33.93
+   },
+   {
+    "category": "Mystery",
+    "count": 32,
+    "avg_price": 31.72
+   },
+   {
+    "category": "Food and Drink",
+    "count": 30,
+    "avg_price": 31.41
+   },
+   {
+    "category": "Childrens",
+    "count": 29,
+    "avg_price": 32.64
+   },
+   {
+    "category": "Historical Fiction",
+    "count": 26,
+    "avg_price": 33.64
+   },
+   {
+    "category": "Classics",
+    "count": 19,
+    "avg_price": 36.55
+   },
+   {
+    "category": "Poetry",
+    "count": 19,
+    "avg_price": 35.97
+   },
+   {
+    "category": "History",
+    "count": 18,
+    "avg_price": 37.29
+   },
+   {
+    "category": "Horror",
+    "count": 17,
+    "avg_price": 35.95
+   },
+   {
+    "category": "Womens Fiction",
+    "count": 17,
+    "avg_price": 36.79
+   },
+   {
+    "category": "Science Fiction",
+    "count": 16,
+    "avg_price": 33.8
+   },
+   {
+    "category": "Science",
+    "count": 14,
+    "avg_price": 33.09
+   },
+   {
+    "category": "Music",
+    "count": 13,
+    "avg_price": 35.64
+   },
+   {
+    "category": "Business",
+    "count": 12,
+    "avg_price": 32.46
+   },
+   {
+    "category": "Philosophy",
+    "count": 11,
+    "avg_price": 33.56
+   },
+   {
+    "category": "Thriller",
+    "count": 11,
+    "avg_price": 31.43
+   },
+   {
+    "category": "Travel",
+    "count": 11,
+    "avg_price": 39.79
+   },
+   {
+    "category": "Humor",
+    "count": 10,
+    "avg_price": 33.5
+   },
+   {
+    "category": "Autobiography",
+    "count": 9,
+    "avg_price": 37.05
+   },
+   {
+    "category": "Art",
+    "count": 8,
+    "avg_price": 38.52
+   },
+   {
+    "category": "Psychology",
+    "count": 7,
+    "avg_price": 34.22
+   },
+   {
+    "category": "Religion",
+    "count": 7,
+    "avg_price": 32.57
+   },
+   {
+    "category": "Christian Fiction",
+    "count": 6,
+    "avg_price": 34.38
+   },
+   {
+    "category": "New Adult",
+    "count": 6,
+    "avg_price": 46.38
+   },
+   {
+    "category": "Spirituality",
+    "count": 6,
+    "avg_price": 35.1
+   },
+   {
+    "category": "Biography",
+    "count": 5,
+    "avg_price": 33.66
+   },
+   {
+    "category": "Self Help",
+    "count": 5,
+    "avg_price": 40.62
+   },
+   {
+    "category": "Sports and Games",
+    "count": 5,
+    "avg_price": 41.17
+   },
+   {
+    "category": "Health",
+    "count": 4,
+    "avg_price": 51.45
+   },
+   {
+    "category": "Christian",
+    "count": 3,
+    "avg_price": 42.5
+   },
+   {
+    "category": "Contemporary",
+    "count": 3,
+    "avg_price": 36.2
+   },
+   {
+    "category": "Politics",
+    "count": 3,
+    "avg_price": 53.61
+   },
+   {
+    "category": "Historical",
+    "count": 2,
+    "avg_price": 22.83
+   },
+   {
+    "category": "Academic",
+    "count": 1,
+    "avg_price": 13.12
+   },
+   {
+    "category": "Adult Fiction",
+    "count": 1,
+    "avg_price": 15.36
+   },
+   {
+    "category": "Crime",
+    "count": 1,
+    "avg_price": 10.97
+   },
+   {
+    "category": "Cultural",
+    "count": 1,
+    "avg_price": 36.58
+   },
+   {
+    "category": "Erotica",
+    "count": 1,
+    "avg_price": 19.19
+   },
+   {
+    "category": "Novels",
+    "count": 1,
+    "avg_price": 54.81
+   },
+   {
+    "category": "Paranormal",
+    "count": 1,
+    "avg_price": 15.4
+   },
+   {
+    "category": "Parenting",
+    "count": 1,
+    "avg_price": 37.35
+   },
+   {
+    "category": "Short Stories",
+    "count": 1,
+    "avg_price": 35.88
+   },
+   {
+    "category": "Suspense",
+    "count": 1,
+    "avg_price": 58.33
+   }
+  ],
+  "by_rating": [
+   {
+    "rating": 1,
+    "count": 226,
+    "avg_price": 34.56
+   },
+   {
+    "rating": 2,
+    "count": 196,
+    "avg_price": 34.81
+   },
+   {
+    "rating": 3,
+    "count": 203,
+    "avg_price": 34.69
+   },
+   {
+    "rating": 4,
+    "count": 179,
+    "avg_price": 36.09
+   },
+   {
+    "rating": 5,
+    "count": 196,
+    "avg_price": 35.37
+   }
+  ]
+ },
+ "changes": [],
+ "history": [
+  {
+   "id": 1,
+   "started_at": "2026-12-10T20:12:25+00:00",
+   "products": 1000,
+   "avg_price": 35.07,
+   "in_stock": 1000
+  }
+ ]
+}
