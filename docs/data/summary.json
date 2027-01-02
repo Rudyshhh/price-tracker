@@ -1,9 +1,9 @@
 {
  "run": {
-  "run_id": 24,
-  "started_at": "2027-01-01T13:51:29+00:00",
-  "seconds": 34.9,
-  "compared_with_run": 23
+  "run_id": 25,
+  "started_at": "2027-01-02T12:30:21+00:00",
+  "seconds": 27.0,
+  "compared_with_run": 24
  },
  "summary": {
   "products": 1000,
@@ -459,6 +459,13 @@
   {
    "id": 24,
    "started_at": "2027-01-01T13:51:29+00:00",
+   "products": 1000,
+   "avg_price": 35.07,
+   "in_stock": 1000
+  },
+  {
+   "id": 25,
+   "started_at": "2027-01-02T12:30:21+00:00",
    "products": 1000,
    "avg_price": 35.07,
    "in_stock": 1000
